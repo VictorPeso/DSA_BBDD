@@ -1,1 +1,2 @@
-# DB-example
+## Exercici
+BBDD amb MariaDB + DAO + ORM
