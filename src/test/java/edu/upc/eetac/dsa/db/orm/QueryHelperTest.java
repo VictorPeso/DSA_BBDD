@@ -2,49 +2,72 @@ package edu.upc.eetac.dsa.db.orm;
 
 import edu.upc.eetac.dsa.db.orm.model.*;
 
+import edu.upc.eetac.dsa.db.orm.util.ObjectHelper;
 import edu.upc.eetac.dsa.db.orm.util.QueryHelper;
 import org.junit.Assert;
 import org.junit.Test;
 
 import java.util.HashMap;
+import org.apache.log4j.Logger;
 
 public class QueryHelperTest {
 
+    final static Logger logger = Logger.getLogger(QueryHelperTest.class);
 
     @Test
     public void testQueryINSERT() {
-/*        Assert.assertEquals("INSERT INTO Employee (ID, name, surname, address, birthDay, salary) VALUES (?, ?, ?, ?, ?, ?)",
-                QueryHelper.createQueryINSERT(new Employee("Juan", "lopez", 333333)));*/
-        Assert.assertEquals("INSERT INTO Employee (ID, name, surname, address, birthDay, genere, email, salary) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                QueryHelper.createQueryINSERT(new Employee("Juan", "lopez", "juan@upc.edu", 333333)));
+        String s1 = "INSERT INTO User (username, password, email, ActFrag, BestScore) VALUES (?, ?, ?, ?, ?)";
+        String s2 = QueryHelper.createQueryINSERT(new User("Juan", "lopez", "juan@upc.edu"));
 
-    }
+        Assert.assertEquals(s1, s2);
 
-    @Test
-    public void testQueryINSERT2() {
-        Assert.assertEquals("INSERT INTO Deparment (ID, name, description) VALUES (?, ?, ?)",
-                QueryHelper.createQueryINSERT(new Deparment("ENTEL", "ENGINYERIA TELEMÀTICA")));
-    }
+        s1 = "INSERT INTO GameObject (id, nombre, descripcion, tipo, precio) VALUES (?, ?, ?, ?, ?)";
+        s2 = QueryHelper.createQueryINSERT(new GameObject("X", "X2", "X3", 100));
 
-    @Test
-    public void testQueryINSERT3() {
-
-        Assert.assertEquals("INSERT INTO Partida (ID, name) VALUES (?, ?)",
-                QueryHelper.createQueryINSERT(new Partida()));
+        Assert.assertEquals(s1, s2);
     }
 
 
     @Test
     public void testQuerySELECT() {
-        Assert.assertEquals("SELECT * FROM Employee WHERE ID = ?",
-                QueryHelper.createQuerySELECT(new Employee("Juan", "lopez", "",333333)));
+        String s1 = "SELECT * FROM User WHERE username = ?";
+        String s2 = QueryHelper.createQuerySELECT(User.class);
+
+        Assert.assertEquals(s1, s2);
+
+        s1 = "SELECT * FROM GameObject WHERE id = ?";
+        s2 = QueryHelper.createQuerySELECT(GameObject.class);
+
+        Assert.assertEquals(s1, s2);
     }
 
     @Test
-    public void testQuerySELECT2() {
-        Assert.assertEquals("SELECT * FROM Deparment WHERE ID = ?",
-                QueryHelper.createQuerySELECT(new Deparment("ENTEL", "ENGINYERIA TELEMÀTICA")));
+    public void testQueryUPDATE() {
+        String s1 = "UPDATE User SET password = ?, email = ?, ActFrag = ?, BestScore = ? WHERE username = ?";
+        String s2 = QueryHelper.createQueryUPDATE(new User("Juan", "lopez", "juan@upc.edu"));
+
+        Assert.assertEquals(s1, s2);
+
+        s1 = "UPDATE GameObject SET nombre = ?, descripcion = ?, tipo = ?, precio = ? WHERE id = ?";
+        s2 = QueryHelper.createQueryUPDATE(new GameObject("X", "X2", "X3", 100));
+
+        Assert.assertEquals(s1, s2);
     }
+
+    @Test
+    public void testQueryDELETE() {
+        // DELETE FROM User WHERE id = ?
+        String s1 = "DELETE FROM User WHERE username = ?";
+        String s2 = QueryHelper.createQueryDELETE(new User("Juan", "lopez", "juan@upc.edu"));
+
+        Assert.assertEquals(s1, s2);
+
+        s1 = "DELETE FROM GameObject WHERE id = ?";
+        s2 = QueryHelper.createQueryDELETE(new GameObject("X", "X2", "X3", 100));
+
+        Assert.assertEquals(s1, s2);
+    }
+
 
     @Test
     public void testQueryFindAll() {
@@ -53,7 +76,7 @@ public class QueryHelperTest {
         hs.put("username", "toni");
 
         Assert.assertEquals("SELECT * FROM Employee WHERE 1=1 AND username=?",
-                QueryHelper.createSelectFindAll(Employee.class, hs));
+                QueryHelper.createSelectFindAll(User.class, hs));
     }
 
     @Test
@@ -63,9 +86,8 @@ public class QueryHelperTest {
         hs.put("categoria", "defensa");
         hs.put("color", "rojo");
 
-        String theQuery = QueryHelper.createSelectFindAll(Employee.class, hs);
+        String theQuery = QueryHelper.createSelectFindAll(User.class, hs);
         System.out.println(theQuery);
         Assert.assertEquals("SELECT * FROM Employee WHERE 1=1 AND color=? AND categoria=?", theQuery);
     }
-
 }

@@ -2,10 +2,11 @@ package edu.upc.eetac.dsa.db.orm.util;
 
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-
-import edu.upc.eetac.dsa.db.orm.model.Employee;
+import edu.upc.eetac.dsa.db.orm.model.User;
 import org.apache.log4j.Logger;
+
 
 public class ObjectHelper {
     final static Logger logger = Logger.getLogger(ObjectHelper.class);
@@ -26,17 +27,88 @@ public class ObjectHelper {
     }
 
 
-    public static void setter(Object object, String property, Object value) {
-        // Method // invoke
-        // property="name";
-        // value ="toni"
+    public static void setter(Object instance, String propertyName, Object value) {
+        String setterName = "NotCalledSetterMethod";
+        try {
+            // Construimos el nombre del setter: set + Propiedad
+            setterName = "set" + Character.toUpperCase(propertyName.charAt(0)) + propertyName.substring(1);
+
+            //Class<?> clazz = instance.getClass();
+            //Class<?> paramType = value.getClass();
+
+            // Obtenim la classe i el mètode getter
+            Method setter = instance.getClass().getMethod(setterName, value.getClass());
+
+            // Invocamos el setter
+            setter.invoke(instance, value);
+
+            //logger.info("UPDATED " + instance.getClass().getSimpleName() + " TO " + instance.toString());
+
+        } catch (NoSuchMethodException e) {
+            throw new RuntimeException(
+                    "No existe el setter '" + setterName + "' con parámetro de tipo "
+                            + value.getClass().getName(), e
+            );
+
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(
+                    "No tienes acceso para invocar el setter '" + setterName + "'", e
+            );
+
+        } catch (InvocationTargetException e) {
+            Throwable causa = e.getCause();
+            throw new RuntimeException(
+                    "El setter '" + setterName + "' lanzó una excepción interna: "
+                            + causa.getMessage(), causa
+            );
+        }
+    }
+
+    public static Object getter(Object instance, String propertyName) {
+        String getterName = "NotCalledGetterMethod";
+        try {
+            getterName = "get" + Character.toUpperCase(propertyName.charAt(0)) + propertyName.substring(1);
+
+            // Obtenim la classe i el mètode getter
+            Method getter = instance.getClass().getMethod(getterName);
+
+            // Invoquem el getter sense paràmetres
+            //logger.info("CONSULTED " + instance.getClass().getSimpleName() + " WITH " + instance.toString());
+            return getter.invoke(instance);
+
+        } catch (NoSuchMethodException e) {
+            throw new RuntimeException(
+                    "No existe el getter '" + getterName + "'", e
+            );
+
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(
+                    "No tienes acceso para invocar el getter '" + getterName + "'", e
+            );
+
+        } catch (InvocationTargetException e) {
+            Throwable causa = e.getCause();
+            throw new RuntimeException(
+                    "El getter '" + getterName + "' lanzó una excepción interna: "
+                            + causa.getMessage(), causa
+            );
+        }
+    }
+}
+
+
+
+// Method // invoke
+// property="name";
+// value ="toni"
         /*Employee e =
                 e.setName("toni")
           */
-        Employee e = new Employee();
+
+/*        User e = new User();
         try {
             if (object.getClass() == e.getClass()) {
-                e = (Employee) object;
+                e = (User) object;
             }
             else {
                 throw new Exception("El objecto introducido no es un Employee.");
@@ -48,7 +120,7 @@ public class ObjectHelper {
                     break;
 
                 case "surname":
-                    e.setSurname((String) value);
+                    e.setPassword((String) value);
                     logger.info("Surname Updated");
                     break;
 
@@ -82,62 +154,4 @@ public class ObjectHelper {
             }
         } catch (Exception exception) {
             logger.info("Se capturó una excepción: " + exception.getMessage());
-        }
-    }
-
-    public static Object getter(Object object, String property) {
-        Employee e = new Employee();
-        Object res = null;
-        try {
-            if (object.getClass() == e.getClass()) {
-                e = (Employee) object;
-            }
-            else {
-                throw new Exception("El objecto introducido no es un Employee.");
-            }
-            switch (property) {
-                case "name":
-                    res = e.getName();
-                    logger.info("Name Returned");
-                    break;
-
-                case "surname":
-                    res = e.getSurname();
-                    logger.info("Name Returned");
-                    break;
-
-                case "address":
-                    res = e.getAddress();
-                    logger.info("Name Returned");
-                    break;
-
-                case "birthDay":
-                    res = e.getBirthDay();
-                    logger.info("Name Returned");
-                    break;
-
-                case "genere":
-                    res = e.getGenere();
-                    logger.info("Name Returned");
-                    break;
-
-                case "email":
-                    res = e.getEmail();
-                    logger.info("Name Returned");
-                    break;
-
-                case "salary":
-                    res = e.getSalary();
-                    logger.info("Name Returned");
-                    break;
-
-                default:
-                    throw new Exception("No existe la propiedad.");
-            }
-        } catch (Exception exception) {
-            logger.info("Se capturó una excepción: " + exception.getMessage());
-        }
-
-        return res;
-    }
-}
+        }*/

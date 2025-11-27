@@ -27,7 +27,7 @@ public class FactorySession {
 
         Connection connection = null;
         try {
-            DriverManager.getConnection("jdbc:mariadb://"+host+":"+port+"/"+
+            connection = DriverManager.getConnection("jdbc:mariadb://"+host+":"+port+"/"+
                     db+"?user="+user+"&password="+pass);
         } catch (Exception e) {
             e.printStackTrace();
@@ -37,6 +37,19 @@ public class FactorySession {
     }
 
     public static Session openSession(String url, String user, String password) {
-        return null;
+        String db = DBUtils.getDb();
+        String port = DBUtils.getDbPort();
+
+
+        Connection connection = null;
+        try {
+            connection = DriverManager.getConnection("jdbc:mariadb://"+url+":"+port+"/"+
+                    db+"?user="+user+"&password="+password);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        Session session = new SessionImpl(connection);
+        return session;
     }
 }
